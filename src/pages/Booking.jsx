@@ -8,12 +8,9 @@ const WORKING_DAYS = [1, 2, 3, 4, 5]; // Monday–Friday
 const OPEN_MINUTES = 9 * 60;
 const CLOSE_MINUTES = 19 * 60;
 const STEP_MINUTES = 30;
-const today = new Date();
-const localDate = (d) => {
-  const y = d.getFullYear(), m = String(d.getMonth() + 1).padStart(2, '0'), day = String(d.getDate()).padStart(2, '0');
-  return `${y}-${m}-${day}`;
-};
-const minDate = localDate(today);
+const kyivParts = (date = new Date()) => Object.fromEntries(new Intl.DateTimeFormat('en-GB', { timeZone: 'Europe/Kyiv', year: 'numeric', month: '2-digit', day: '2-digit', hour: '2-digit', minute: '2-digit', hourCycle: 'h23' }).formatToParts(date).filter(p => p.type !== 'literal').map(p => [p.type, p.value]));
+const kyivDate = (date = new Date()) => { const p = kyivParts(date); return `${p.year}-${p.month}-${p.day}`; };
+const minDate = kyivDate();
 const fmtTime = (minutes) => `${String(Math.floor(minutes / 60)).padStart(2, '0')}:${String(minutes % 60).padStart(2, '0')}`;
 const overlaps = (aStart, aEnd, bStart, bEnd) => aStart < bEnd && bStart < aEnd;
 function kyivLocalToIso(date, time) {
@@ -85,10 +82,12 @@ export default function Booking() {
     const [y, m, d] = date.split('-').map(Number);
     const selectedDay = new Date(y, m - 1, d);
     const now = new Date();
-    const sameDay = localDate(now) === date;
+    const sameDay = kyivDate(now) === date;
+    const nowKyiv = kyivParts(now);
+    const nowMinutes = Number(nowKyiv.hour) * 60 + Number(nowKyiv.minute);
     const result = [];
     for (let start = OPEN_MINUTES; start + item.duration <= CLOSE_MINUTES; start += STEP_MINUTES) {
-      if (sameDay && start <= now.getHours() * 60 + now.getMinutes()) continue;
+      if (sameDay && start <= nowMinutes) continue;
       const end = start + item.duration;
       const occupied = bookings.some((b) => b.date === date && b.status !== 'cancelled' && b.status !== 'demo-cancelled' &&
         overlaps(start, end, Number(b.startMinutes ?? (Number(b.time?.slice(0,2) || 0) * 60 + Number(b.time?.slice(3,5) || 0))),
