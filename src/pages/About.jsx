@@ -54,7 +54,7 @@ export default function About() {
 
     <section className="aboutPage section">
       <div className="aboutPagePhoto aboutPortrait">
-        <img src={`${import.meta.env.BASE_URL}images/yaro-master.jpg`} alt="Retrato del barbero de Barbershop Yaro" />
+        <img src={`${import.meta.env.BASE_URL}images/yaro-avatar.png`} alt="Retrato del barbero de Barbershop Yaro" />
         <span>YAROSLAV / BARBER</span>
       </div>
       <div className="aboutStory">
