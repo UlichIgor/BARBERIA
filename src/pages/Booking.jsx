@@ -118,6 +118,9 @@ export default function Booking() {
       const endsAt = kyivLocalToIso(date, fmtTime(startMinutes + item.duration));
       const { error: insertError } = await supabase.from('barber_appointments').insert({ service_id: item.id, client_name: name.trim(), client_phone: phone.trim(), starts_at: startsAt, ends_at: endsAt, status: 'pending' });
       if (insertError) { setError(insertError.code === '23P01' ? 'Esta hora acaba de ocuparse. Elige otra.' : 'No se pudo crear la reserva. Comprueba los datos e inténtalo de nuevo.'); return; }
+      // Notification errors must not invalidate a successfully saved appointment.
+      const { error: notificationError } = await supabase.functions.invoke('notify-whatsapp', { body: { client_name: name.trim(), client_phone: phone.trim(), service_name: item.name, starts_at: startsAt } });
+      if (notificationError) console.warn('WhatsApp notification failed; appointment saved.', notificationError.message);
       setSent(true);
     } else {
       localStorage.setItem('barberia-demo-bookings', JSON.stringify([...current, booking]));
