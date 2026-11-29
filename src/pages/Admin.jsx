@@ -40,7 +40,7 @@ function Login({ onLogin, recoveryMode, onRecoveryComplete }) {
 
   async function sendRecovery(event) {
     event.preventDefault(); setBusy(true); setError(''); setMessage('');
-    const redirectTo = `${window.location.origin}${import.meta.env.BASE_URL}#/admin`;
+    const redirectTo = `${window.location.origin}${import.meta.env.BASE_URL}?recovery=1`;
     const { error: recoveryError } = await supabase.auth.resetPasswordForEmail(email.trim(), { redirectTo });
     if (recoveryError) setError(recoveryError.message);
     else setMessage('Якщо для цієї адреси існує обліковий запис, лист із посиланням для зміни пароля надіслано. Перевірте також папку «Спам».');
