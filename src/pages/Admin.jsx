@@ -20,7 +20,7 @@ const money = (value) => `${Number(value || 0).toFixed(2).replace(/\.00$/, '')} 
 const dateTime = (value) => new Date(value).toLocaleString('uk-UA', { dateStyle: 'medium', timeStyle: 'short', timeZone: 'Europe/Kyiv' });
 
 function Login({ onLogin, recoveryMode, onRecoveryComplete }) {
-  const [email, setEmail] = useState('ulichigor55@gmail.com');
+  const [email] = useState('ulichigor55@gmail.com');
   const [password, setPassword] = useState('');
   const [confirmPassword, setConfirmPassword] = useState('');
   const [busy, setBusy] = useState(false);
@@ -67,12 +67,12 @@ function Login({ onLogin, recoveryMode, onRecoveryComplete }) {
       {error && <p className="adminError">{error}</p>}{message && <p className="adminMuted">{message}</p>}
       <button className="adminPrimary" disabled={busy}>{busy ? 'ЗБЕРЕЖЕННЯ…' : 'ЗМІНИТИ ПАРОЛЬ'}</button>
     </form> : showRecovery ? <form onSubmit={sendRecovery}>
-      <label>ЕЛЕКТРОННА ПОШТА<input type="email" value={email} onChange={e => setEmail(e.target.value)} required autoComplete="email"/></label>
+      <label>ЕЛЕКТРОННА ПОШТА<input type="email" value={email} readOnly required autoComplete="email"/></label>
       {error && <p className="adminError">{error}</p>}{message && <p className="adminMuted">{message}</p>}
       <button className="adminPrimary" disabled={busy}>{busy ? 'НАДСИЛАННЯ…' : 'НАДІСЛАТИ ПОСИЛАННЯ'}</button>
       <button type="button" className="adminTextButton" onClick={() => { setShowRecovery(false); setError(''); setMessage(''); }}>← Повернутися до входу</button>
     </form> : <form onSubmit={submit}>
-      <label>ЕЛЕКТРОННА ПОШТА<input type="email" value={email} onChange={e => setEmail(e.target.value)} placeholder="master@example.com" required autoComplete="username"/></label>
+      <label>ЕЛЕКТРОННА ПОШТА<input type="email" value={email} readOnly placeholder="master@example.com" required autoComplete="username"/></label>
       <label>ПАРОЛЬ<input type="password" value={password} onChange={e => setPassword(e.target.value)} placeholder="••••••••••" required autoComplete="current-password"/></label>
       {error && <p className="adminError">{error}</p>}
       <button className="adminPrimary" disabled={busy}>{busy ? 'ВХІД…' : <><LockKeyhole size={16}/> УВІЙТИ ДО ПАНЕЛІ</>}</button>
