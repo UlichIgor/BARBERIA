@@ -5,12 +5,13 @@ import { services as defaultServices } from '../data/services';
 import { supabase, isSupabaseConfigured } from '../lib/supabase';
 import { useLanguage } from '../i18n/Language';
 import {localizedService} from '../i18n/serviceLocales';
+import { overlaps } from '../lib/bookingUtils';
 
 const WORKING_DAYS=[1,2,3,4,5,6], OPEN_MINUTES=600, CLOSE_MINUTES=1140, STEP_MINUTES=30;
 const dayHours=(date)=>{if(typeof date!=='string'||!/^\d{4}-\d{2}-\d{2}$/.test(date))return 0;const [y,m,d]=date.split('-').map(Number);return new Date(y,m-1,d).getDay()===6?900:1140;};
 const parts=(date=new Date())=>Object.fromEntries(new Intl.DateTimeFormat('en-GB',{timeZone:'Europe/Kyiv',year:'numeric',month:'2-digit',day:'2-digit',hour:'2-digit',minute:'2-digit',hourCycle:'h23'}).formatToParts(date).filter(p=>p.type!=='literal').map(p=>[p.type,p.value]));
 const localDate=(date=new Date())=>{const p=parts(date);return `${p.year}-${p.month}-${p.day}`;};
-const minDate=localDate(),fmtTime=m=>`${String(Math.floor(m/60)).padStart(2,'0')}:${String(m%60).padStart(2,'0')}`,overlaps=(a,b,c,d)=>a<d&&c<b;
+const minDate=localDate(),fmtTime=m=>`${String(Math.floor(m/60)).padStart(2,'0')}:${String(m%60).padStart(2,'0')}`;
 function toIso(date,time){if(typeof date!=='string'||typeof time!=='string'||!/^[0-9]{4}-[0-9]{2}-[0-9]{2}$/.test(date)||!/^[0-9]{2}:[0-9]{2}$/.test(time))return null;const [y,m,d]=date.split('-').map(Number),[h,min]=time.split(':').map(Number);if(m<1||m>12||d<1||d>31||h<0||h>23||min<0||min>59)return null;const check=new Date(Date.UTC(y,m-1,d));if(check.getUTCFullYear()!==y||check.getUTCMonth()!==m-1||check.getUTCDate()!==d)return null;const target=Date.UTC(y,m-1,d,h,min),f=new Intl.DateTimeFormat('en-GB',{timeZone:'Europe/Kyiv',year:'numeric',month:'2-digit',day:'2-digit',hour:'2-digit',minute:'2-digit',hourCycle:'h23'});let guess=target;for(let i=0;i<3;i++){const p=Object.fromEntries(f.formatToParts(new Date(guess)).filter(x=>x.type!=='literal').map(x=>[x.type,Number(x.value)]));guess+=target-Date.UTC(p.year,p.month-1,p.day,p.hour,p.minute);}return Number.isFinite(guess)?new Date(guess).toISOString():null;}
 function fromIso(iso){if(typeof iso!=='string'||!iso)return null;const parsed=new Date(iso);if(Number.isNaN(parsed.getTime()))return null;const p=Object.fromEntries(new Intl.DateTimeFormat('en-GB',{timeZone:'Europe/Kyiv',year:'numeric',month:'2-digit',day:'2-digit',hour:'2-digit',minute:'2-digit',hourCycle:'h23'}).formatToParts(parsed).filter(x=>x.type!=='literal').map(x=>[x.type,x.value]));return {date:`${p.year}-${p.month}-${p.day}`,time:`${p.hour}:${p.minute}`};}
 export default function Booking(){
