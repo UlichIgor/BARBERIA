@@ -80,7 +80,9 @@ function Login({ onLogin, recoveryMode, onRecoveryComplete }) {
 }
 
 export default function Admin() {
-  const {lang,setLang}=useLanguage();\n  const nav=navFor(lang);\n  const statusLabels=statusLocale[lang]||statusLocale.es;
+  const {lang,setLang}=useLanguage();
+  const nav=navFor(lang);
+  const statusLabels=statusLocale[lang]||statusLocale.es;
   const [user, setUser] = useState(null);
   const [authReady, setAuthReady] = useState(false);
   const [recoveryMode, setRecoveryMode] = useState(false);
