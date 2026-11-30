@@ -5,6 +5,24 @@ import App from './App';
 import { LanguageProvider } from './i18n/Language';
 import './styles/global.css';
 
+
+// Global diagnostics for runtime and rejected promises (also visible outside React).
+function showRuntimeDiagnostic(label, detail) {
+  let panel = document.getElementById('barberia-runtime-diagnostic');
+  if (!panel) {
+    panel = document.createElement('section');
+    panel.id = 'barberia-runtime-diagnostic';
+    panel.style.cssText = 'position:fixed;z-index:999999;inset:0;overflow:auto;background:#170b0b;color:#fff;padding:24px;font:14px/1.5 monospace';
+    document.body.appendChild(panel);
+  }
+  panel.innerHTML = '';
+  const heading = document.createElement('h1'); heading.textContent = 'BARBERIA — runtime diagnostic'; heading.style.color='#ffb4a9'; panel.appendChild(heading);
+  const title = document.createElement('strong'); title.textContent=label; panel.appendChild(title);
+  const pre = document.createElement('pre'); pre.style.cssText='white-space:pre-wrap;overflow-wrap:anywhere;margin-top:12px'; pre.textContent=detail; panel.appendChild(pre);
+}
+window.addEventListener('error', (event) => showRuntimeDiagnostic('JavaScript error', [event.message, event.filename, event.lineno && ('line '+event.lineno), event.error?.stack].filter(Boolean).join('\\n')));
+window.addEventListener('unhandledrejection', (event) => showRuntimeDiagnostic('Unhandled promise rejection', event.reason?.stack || String(event.reason)));
+
 class AppErrorBoundary extends React.Component {
   constructor(props) { super(props); this.state = { error: null }; }
   static getDerivedStateFromError(error) { return { error }; }
