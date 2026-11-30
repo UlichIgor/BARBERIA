@@ -1,2 +1,2 @@
-import React from 'react';import{createRoot}from'react-dom/client';import{HashRouter}from'react-router-dom';import App from './App';import'./styles/global.css';
-document.documentElement.style.setProperty('--hero-image', `url("${import.meta.env.BASE_URL}images/barber-hero.jpg")`);createRoot(document.getElementById('root')).render(<React.StrictMode><HashRouter><App/></HashRouter></React.StrictMode>);
+import React from 'react';import{createRoot}from'react-dom/client';import{HashRouter}from'react-router-dom';import App from './App';import{LanguageProvider}from'./i18n/Language';import'./styles/global.css';
+document.documentElement.style.setProperty('--hero-image', `url("${import.meta.env.BASE_URL}images/barber-hero.jpg")`);createRoot(document.getElementById('root')).render(<React.StrictMode><HashRouter><LanguageProvider><App/></LanguageProvider></HashRouter></React.StrictMode>);
