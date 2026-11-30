@@ -8,15 +8,11 @@ import { supabase, isSupabaseConfigured } from '../lib/supabase';
 import { services as defaultServices } from '../data/services';
 import {useLanguage} from '../i18n/Language';
 
-const nav = [
-  { id: 'overview', label: 'Огляд', icon: LayoutDashboard },
-  { id: 'appointments', label: 'Записи', icon: CalendarDays },
-  { id: 'services', label: 'Послуги', icon: Scissors },
-  { id: 'portfolio', label: 'Галерея', icon: Images },
-  { id: 'reviews', label: 'Відгуки', icon: Star },
-  { id: 'settings', label: 'Графік роботи', icon: Settings },
-];
-const statusLabels = { pending: 'Очікує підтвердження', confirmed: 'Підтверджено', completed: 'Виконано', cancelled: 'Скасовано', published: 'Опубліковано', hidden: 'Приховано' };
+const adminLabels={uk:['Огляд','Записи','Послуги','Галерея','Відгуки','Графік роботи'],ru:['Обзор','Записи','Услуги','Галерея','Отзывы','График работы'],es:['Resumen','Citas','Servicios','Galería','Opiniones','Horario'],en:['Overview','Appointments','Services','Gallery','Reviews','Working hours']};
+const statusLocale={uk:{pending:'Очікує підтвердження',confirmed:'Підтверджено',completed:'Виконано',cancelled:'Скасовано',published:'Опубліковано',hidden:'Приховано'},ru:{pending:'Ожидает подтверждения',confirmed:'Подтверждено',completed:'Выполнено',cancelled:'Отменено',published:'Опубликовано',hidden:'Скрыто'},es:{pending:'Pendiente de confirmación',confirmed:'Confirmada',completed:'Completada',cancelled:'Cancelada',published:'Publicado',hidden:'Oculto'},en:{pending:'Pending confirmation',confirmed:'Confirmed',completed:'Completed',cancelled:'Cancelled',published:'Published',hidden:'Hidden'}};
+const navIds=['overview','appointments','services','portfolio','reviews','settings'];
+const navIcons=[LayoutDashboard,CalendarDays,Scissors,Images,Star,Settings];
+const navFor=(lang)=>navIds.map((id,i)=>({id,label:adminLabels[lang]?.[i]||adminLabels.es[i],icon:navIcons[i]}));
 const money = (value) => `${Number(value || 0).toFixed(2).replace(/\.00$/, '')} €`;
 const dateTime = (value) => new Date(value).toLocaleString('uk-UA', { dateStyle: 'medium', timeStyle: 'short', timeZone: 'Europe/Kyiv' });
 
@@ -84,7 +80,7 @@ function Login({ onLogin, recoveryMode, onRecoveryComplete }) {
 }
 
 export default function Admin() {
-  const {lang,setLang}=useLanguage();
+  const {lang,setLang}=useLanguage();\n  const nav=navFor(lang);\n  const statusLabels=statusLocale[lang]||statusLocale.es;
   const [user, setUser] = useState(null);
   const [authReady, setAuthReady] = useState(false);
   const [recoveryMode, setRecoveryMode] = useState(false);
