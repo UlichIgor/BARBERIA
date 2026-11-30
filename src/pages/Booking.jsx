@@ -77,7 +77,7 @@ export default function Booking() {
     return () => { active = false; };
   }, [date, sent]);
 
-  const slots = useMemo(() => {
+  const slotRows = useMemo(() => {
     if (!date || !dayIsOpen(date)) return [];
     const [y, m, d] = date.split('-').map(Number);
     const selectedDay = new Date(y, m - 1, d);
@@ -92,10 +92,11 @@ export default function Booking() {
       const occupied = bookings.some((b) => b.date === date && b.status !== 'cancelled' && b.status !== 'demo-cancelled' &&
         overlaps(start, end, Number(b.startMinutes ?? (Number(b.time?.slice(0,2) || 0) * 60 + Number(b.time?.slice(3,5) || 0))),
           Number(b.endMinutes ?? ((Number(b.time?.slice(0,2) || 0) * 60 + Number(b.time?.slice(3,5) || 0)) + (b.duration || 30)))));
-      if (!occupied) result.push(fmtTime(start));
+      result.push({ time: fmtTime(start), occupied });
     }
     return result;
   }, [date, item.duration, bookings]);
+  const slots = slotRows.filter(s => !s.occupied).map(s => s.time);
 
   async function submit(e) {
     e.preventDefault();
@@ -142,7 +143,7 @@ export default function Booking() {
           {date && !dayIsOpen(date) && <p className="formError">El barbero no atiende este día. Elige una fecha de lunes a viernes.</p>}
         </div></div>
         <div className="formStep"><b>03</b><div><h3>HORARIOS DISPONIBLES</h3>
-          <div className="timeSlots">{slots.map(t => <button type="button" key={t} className={time === t ? 'chosen' : ''} onClick={() => { setTime(t); setSent(false); setError(''); }}>{t}</button>)}</div>
+          <div className="timeSlots">{slotRows.map(slot => <button type="button" key={slot.time} className={`${slot.occupied ? 'slotBooked' : 'slotAvailable'} ${time === slot.time ? 'chosen' : ''}`} disabled={slot.occupied || availabilityLoading} aria-label={`${slot.time} ${slot.occupied ? 'ocupado' : 'disponible'}`} onClick={() => { setTime(slot.time); setSent(false); setError(''); }}>{slot.time}</button>)}</div><div className="slotLegend"><span><i className="slotGreen"/> Disponible</span><span><i className="slotRed"/> Reservado</span></div>
           {availabilityLoading && <p className="hint">Comprobando disponibilidad…</p>}
           {date && dayIsOpen(date) && !availabilityLoading && slots.length === 0 && <p className="hint">No hay horarios disponibles para el servicio seleccionado en esta fecha.</p>}
           <p className="hint">Los horarios de inicio están separados por 30 minutos. La duración del servicio se tiene en cuenta al comprobar la disponibilidad.</p>
