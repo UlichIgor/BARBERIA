@@ -6,6 +6,7 @@ import {
 } from 'lucide-react';
 import { supabase, isSupabaseConfigured } from '../lib/supabase';
 import { services as defaultServices } from '../data/services';
+import {useLanguage} from '../i18n/Language';
 
 const nav = [
   { id: 'overview', label: 'Огляд', icon: LayoutDashboard },
@@ -83,6 +84,7 @@ function Login({ onLogin, recoveryMode, onRecoveryComplete }) {
 }
 
 export default function Admin() {
+  const {lang,setLang}=useLanguage();
   const [user, setUser] = useState(null);
   const [authReady, setAuthReady] = useState(false);
   const [recoveryMode, setRecoveryMode] = useState(false);
@@ -208,7 +210,7 @@ export default function Admin() {
       <div className="adminSideBottom"><div className="adminUser"><span className="adminUserAvatar">Y</span><div><strong>YARO MASTER</strong><small>{user.email}</small></div></div><button className="adminLogout" onClick={logout}><LogOut size={16}/> Вийти</button><a href={`${import.meta.env.BASE_URL}#/`} className="backSite">← Повернутися на сайт</a></div>
     </aside>
     <main className="adminMain">
-      <header className="adminTopbar"><button className="adminMobileMenu" onClick={() => setMobileNav(v => !v)}><Menu/></button><div><span className="adminEyebrow">YARO BARBERIA / CONTROL</span><h1>{currentTitle}</h1></div><div className="adminTopActions"><span className="adminLive"><i/> СИСТЕМА АКТИВНА</span><button onClick={loadData} title="Оновити дані"><RefreshCw size={17}/></button></div></header>
+      <header className="adminTopbar"><div className="adminLangSwitch"><button onClick={()=>setLang('uk')}>🇺🇦 UA</button><button onClick={()=>setLang('ru')}>🇷🇺 RU</button><button onClick={()=>setLang('es')}>🇪🇸 ES</button><button onClick={()=>setLang('en')}>🇬🇧 EN</button></div><button className="adminMobileMenu" onClick={() => setMobileNav(v => !v)}><Menu/></button><div><span className="adminEyebrow">YARO BARBERIA / CONTROL</span><h1>{currentTitle}</h1></div><div className="adminTopActions"><span className="adminLive"><i/> СИСТЕМА АКТИВНА</span><button onClick={loadData} title="Оновити дані"><RefreshCw size={17}/></button></div></header>
       {notice && <div className="adminNotice"><span>{notice}</span><button onClick={() => setNotice('')}><X size={15}/></button></div>}
       {loading && <div className="adminLoading small"><RefreshCw className="spin"/> Оновлення даних…</div>}
       {section === 'overview' && <section className="adminContent"><div className="adminWelcome"><div><p className="adminEyebrow">ПАНЕЛЬ КЕРУВАННЯ</p><h2>Вітаємо, <em>YARO.</em></h2><p>Ось що відбувається сьогодні у вашому барбершопі.</p></div><div className="welcomeDate">{new Date().toLocaleDateString('uk-UA', { dateStyle: 'full' })}</div></div>
