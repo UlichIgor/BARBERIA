@@ -190,7 +190,7 @@ export default function Admin() {
   async function uploadMasterPhoto(event) {
     event.preventDefault();
     if (!masterPhotoFile || !masterPhotoFile.type.startsWith('image/') || masterPhotoFile.size > 6 * 1024 * 1024) { setNotice('Оберіть фото до 6 МБ.'); return; }
-    const path = `master-profile-${Date.now()}.${masterPhotoFile.name.split('.').pop().toLowerCase().replace(/[^a-z0-9]/g,'') || 'jpg'}`;
+    const path = `master-profile-${Date.now()}.${(masterPhotoFile.name||'photo.jpg').split('.').pop().toLowerCase().replace(/[^a-z0-9]/g,'') || 'jpg'}`;
     const { error: uploadError } = await supabase.storage.from('barber-portfolio').upload(path, masterPhotoFile, { upsert: true, contentType: masterPhotoFile.type });
     if (uploadError) { setNotice(uploadError.message); return; }
     const { data } = supabase.storage.from('barber-portfolio').getPublicUrl(path);
@@ -204,7 +204,7 @@ export default function Admin() {
     event.preventDefault();
     if (!workFile) { setNotice('Спочатку виберіть фотографію.'); return; }
     if (!workFile.type.startsWith('image/') || workFile.size > 6 * 1024 * 1024) { setNotice('Виберіть зображення розміром до 6 МБ.'); return; }
-    const ext = workFile.name.split('.').pop().toLowerCase().replace(/[^a-z0-9]/g, '') || 'jpg';
+    const ext = (workFile.name||'photo.jpg').split('.').pop().toLowerCase().replace(/[^a-z0-9]/g, '') || 'jpg';
     const path = `${crypto.randomUUID()}.${ext}`;
     const { error: uploadError } = await supabase.storage.from('barber-portfolio').upload(path, workFile, { upsert: false, contentType: workFile.type });
     if (uploadError) { setNotice(uploadError.message); return; }
