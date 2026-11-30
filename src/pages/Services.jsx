@@ -3,8 +3,10 @@ import { useNavigate } from 'react-router-dom';
 import { services as defaults } from '../data/services';
 import ServiceCard from '../components/ServiceCard';
 import PageIntro from '../components/PageIntro';
-import { supabase, isSupabaseConfigured } from '../lib/supabase';\nimport { useLanguage } from '../i18n/Language';
-export default function Services(){\n  const {t}=useLanguage(); const p=t.servicesPage;
+import { supabase, isSupabaseConfigured } from '../lib/supabase';
+import { useLanguage } from '../i18n/Language';
+export default function Services(){
+  const {t}=useLanguage(); const p=t.servicesPage;
   const nav=useNavigate(); const [items,setItems]=useState(defaults);
   useEffect(()=>{ if(!isSupabaseConfigured)return; let active=true; supabase.from('barber_services').select('id,name,description,duration_minutes,price').eq('active',true).order('sort_order').then(({data})=>{if(active&&data?.length)setItems(data.map(s=>({...s,duration:s.duration_minutes})));}); return()=>{active=false}; },[]);
   const choose=id=>{sessionStorage.setItem('barberia-service',id);nav('/booking')};
