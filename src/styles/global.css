@@ -212,3 +212,5 @@ button,a,input,select,textarea{min-width:0}
 .adminLangSwitch button:focus-visible{outline:2px solid var(--gold);outline-offset:2px}
 .adminLangSwitch button[aria-pressed=true],.adminLangSwitch button.active{background:rgba(200,163,106,.13);border-color:rgba(200,163,106,.55);color:var(--gold)}
 @media(max-width:640px){.adminLangSwitch{gap:2px;padding:3px;border-radius:10px}.adminLangSwitch button{padding:6px 5px;font-size:10px}}
+
+.timeSlots button.slotPast{background:#171715;border-color:#37342e;color:#777;opacity:.45;cursor:not-allowed}.timeSlots button.slotBooked{background:#351b1b;border-color:#9d4b4b;color:#e7aaaa;opacity:1;cursor:not-allowed;text-decoration:line-through}
