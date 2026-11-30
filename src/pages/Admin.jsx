@@ -187,7 +187,20 @@ export default function Admin() {
     const { error } = await supabase.from('barber_services').update({ active: !row.active }).eq('id', row.id);
     if (error) setNotice(error.message); else loadData();
   }
-  async function uploadMasterPhoto(event) {\n    event.preventDefault();\n    if (!masterPhotoFile || !masterPhotoFile.type.startsWith('image/') || masterPhotoFile.size > 6 * 1024 * 1024) { setNotice('Оберіть фото до 6 МБ.'); return; }\n    const path = `master-profile-${Date.now()}.${masterPhotoFile.name.split('.').pop().toLowerCase().replace(/[^a-z0-9]/g,'') || 'jpg'}`;\n    const { error: uploadError } = await supabase.storage.from('barber-portfolio').upload(path, masterPhotoFile, { upsert: true, contentType: masterPhotoFile.type });\n    if (uploadError) { setNotice(uploadError.message); return; }\n    const { data } = supabase.storage.from('barber-portfolio').getPublicUrl(path);\n    const { data: existing } = await supabase.from('barber_portfolio').select('id,storage_path').eq('title','YARO_PROFILE').limit(1);\n    const payload = { title: 'YARO_PROFILE', image_url: data.publicUrl, storage_path: path, published: true };\n    const result = existing?.length ? await supabase.from('barber_portfolio').update(payload).eq('id', existing[0].id) : await supabase.from('barber_portfolio').insert(payload);\n    if (result.error) { setNotice(result.error.message); return; }\n    setMasterPhotoFile(null); event.target.reset(); setNotice('Фото майстра оновлено.'); loadData();\n  }\n  async function uploadWork(event) {
+  async function uploadMasterPhoto(event) {
+    event.preventDefault();
+    if (!masterPhotoFile || !masterPhotoFile.type.startsWith('image/') || masterPhotoFile.size > 6 * 1024 * 1024) { setNotice('Оберіть фото до 6 МБ.'); return; }
+    const path = `master-profile-${Date.now()}.${masterPhotoFile.name.split('.').pop().toLowerCase().replace(/[^a-z0-9]/g,'') || 'jpg'}`;
+    const { error: uploadError } = await supabase.storage.from('barber-portfolio').upload(path, masterPhotoFile, { upsert: true, contentType: masterPhotoFile.type });
+    if (uploadError) { setNotice(uploadError.message); return; }
+    const { data } = supabase.storage.from('barber-portfolio').getPublicUrl(path);
+    const { data: existing } = await supabase.from('barber_portfolio').select('id,storage_path').eq('title','YARO_PROFILE').limit(1);
+    const payload = { title: 'YARO_PROFILE', image_url: data.publicUrl, storage_path: path, published: true };
+    const result = existing?.length ? await supabase.from('barber_portfolio').update(payload).eq('id', existing[0].id) : await supabase.from('barber_portfolio').insert(payload);
+    if (result.error) { setNotice(result.error.message); return; }
+    setMasterPhotoFile(null); event.target.reset(); setNotice('Фото майстра оновлено.'); loadData();
+  }
+  async function uploadWork(event) {
     event.preventDefault();
     if (!workFile) { setNotice('Спочатку виберіть фотографію.'); return; }
     if (!workFile.type.startsWith('image/') || workFile.size > 6 * 1024 * 1024) { setNotice('Виберіть зображення розміром до 6 МБ.'); return; }
