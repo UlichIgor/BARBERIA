@@ -31,12 +31,15 @@ jobs:
         env:
           VITE_SUPABASE_URL: https://kpnfskpdjgnahkekkkna.supabase.co
           VITE_SUPABASE_PUBLISHABLE_KEY: sb_publishable_PpdvJqvspxcBTmz0B8d8BQ_1SVvwMjk
+      - name: Disable Jekyll in Vite artifact
+        run: touch dist/.nojekyll
       - name: Verify production build output
         run: |
           test -f dist/index.html
           grep -q '/BARBERIA/assets/' dist/index.html
           ! grep -q 'src/main.jsx' dist/index.html
           test -d dist/assets
+          test -f dist/.nojekyll
       - name: Configure Pages
         uses: actions/configure-pages@v5
       - name: Upload artifact
