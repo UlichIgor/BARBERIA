@@ -127,7 +127,8 @@ export default function Admin() {
   const [statusFilter, setStatusFilter] = useState('all');
   const [serviceForm, setServiceForm] = useState(null);
   const [workTitle, setWorkTitle] = useState('');
-  const [workFile, setWorkFile] = useState(null);\n  const [masterPhotoFile, setMasterPhotoFile] = useState(null);
+  const [workFile, setWorkFile] = useState(null);
+  const [masterPhotoFile, setMasterPhotoFile] = useState(null);
   const [reviewFilter, setReviewFilter] = useState('all');
 
   useEffect(() => {
