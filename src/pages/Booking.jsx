@@ -48,7 +48,7 @@ export default function Booking(){
       setError(lang==='uk'?'SMS-код надіслано. Введіть 6 цифр із повідомлення та натисніть «Підтвердити».':lang==='ru'?'SMS-код отправлен. Введите 6 цифр из сообщения и нажмите «Подтвердить».':lang==='es'?'Código SMS enviado. Introduce los 6 dígitos y pulsa «Verificar».':'SMS code sent. Enter the 6 digits and press “Verify”.');
       return;
      }
-     if(!/^\\d{6}$/.test(otpCode)){setError(lang==='uk'?'Введіть 6-значний код із SMS.':'Enter the 6-digit SMS code.');return;}
+     if(!/^\d{6}$/.test(otpCode)){setError(lang==='uk'?'Введіть 6-значний код із SMS.':'Enter the 6-digit SMS code.');return;}
      const {data:verified,error:verifyError}=await supabase.auth.verifyOtp({phone:normalizedPhone,token:otpCode,type:'sms'});
      if(verifyError)throw verifyError;
      authSession=verified.session;
