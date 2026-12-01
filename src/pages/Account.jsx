@@ -20,6 +20,7 @@ export default function Account(){
   if(!currentUser){setAppointments([]);return;}
   setLoading(true);
   try{
+   const {error:claimError}=await supabase.rpc('claim_my_appointments');if(claimError)console.warn('BARBERIA legacy appointment linking:',claimError.message);
    const {data,error:e}=await supabase.from('barber_appointments').select('id,service_id,client_name,starts_at,ends_at,status').eq('user_id',currentUser.id).order('starts_at',{ascending:true});
    if(e)throw e;
    const rows=data||[],ids=[...new Set(rows.map(x=>x.service_id))];
