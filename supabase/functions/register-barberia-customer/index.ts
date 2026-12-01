@@ -33,7 +33,7 @@ Deno.serve(async (req: Request) => {
     if (!/^\+[1-9]\d{7,14}$/.test(phone)) return json(400, { error: "invalid_phone" });
     if (!/^[A-HJ-NP-Z2-9]{20}$/.test(password)) return json(400, { error: "invalid_access_code" });
 
-    const forwarded = req.headers.get("x-forwarded-for")?.split(",")[0]?.trim() ?? "unknown";
+    const forwarded = req.headers.get("cf-connecting-ip") ?? req.headers.get("x-real-ip") ?? "unknown";
     const ipHash = await sha256(forwarded);
     const admin = createClient(url, key, { auth: { autoRefreshToken: false, persistSession: false } });
     const { data: allowed, error: limitError } = await admin.rpc("consume_barber_customer_registration_limit", { p_ip_hash: ipHash });
