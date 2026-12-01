@@ -48,7 +48,9 @@ export default function Booking(){
      authSession=null;
     }
     if(authSession?.user?.id){
-     if(authSession.user.phone!==normalizedPhone){setNeedsAccountSwitch(true);throw new Error('У браузері вже відкрито інший акаунт. Вийдіть із нього, щоб створити або використати кабінет для введеного номера.');}
+     // Email-authenticated customers may book using the contact phone entered in this form.
+     // Only enforce a match when the authenticated account itself has a verified phone.
+     if(authSession.user.phone && authSession.user.phone!==normalizedPhone){setNeedsAccountSwitch(true);throw new Error('У браузері відкрито кабінет з іншим номером телефону. Увійдіть у кабінет, прив’язаний до цього номера, або вийдіть із поточного акаунта.');}
     }else{
      newAccessCode=createAccessCode();
      const {data:registerData,error:registerError}=await supabase.functions.invoke('register-barberia-customer',{body:{phone:normalizedPhone,password:newAccessCode}});
