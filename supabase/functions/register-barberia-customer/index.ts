@@ -30,7 +30,7 @@ Deno.serve(async (req: Request) => {
     const body = await req.json();
     const phone = String(body?.phone ?? "").trim();
     const password = String(body?.password ?? "");
-    if (!/^\\+[1-9]\\d{7,14}$/.test(phone)) return json(400, { error: "invalid_phone" });
+    if (!/^\+[1-9]\d{7,14}$/.test(phone)) return json(400, { error: "invalid_phone" });
     if (!/^[A-HJ-NP-Z2-9]{20}$/.test(password)) return json(400, { error: "invalid_access_code" });
 
     const forwarded = req.headers.get("x-forwarded-for")?.split(",")[0]?.trim() ?? "unknown";
