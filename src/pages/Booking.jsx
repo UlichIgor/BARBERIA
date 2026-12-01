@@ -8,7 +8,7 @@ import {localizedService} from '../i18n/serviceLocales';
 import { overlaps } from '../lib/bookingUtils';
 
 const WORKING_DAYS=[1,2,3,4,5,6], OPEN_MINUTES=540, CLOSE_MINUTES=1200, STEP_MINUTES=30;
-const dayHours=(date)=>{if(typeof date!=='string'||!/^\d{4}-\d{2}-\d{2}$/.test(date))return 0;const [y,m,d]=date.split('-').map(Number);return new Date(y,m-1,d).getDay()===6?900:1140;};
+const dayHours=(date)=>{if(typeof date!=='string'||!/^[0-9]{4}-[0-9]{2}-[0-9]{2}$/.test(date))return 0;const [y,m,d]=date.split('-').map(Number);return WORKING_DAYS.includes(new Date(y,m-1,d).getDay()||7)?CLOSE_MINUTES:0;}
 const parts=(date=new Date())=>Object.fromEntries(new Intl.DateTimeFormat('en-GB',{timeZone:'Europe/Kyiv',year:'numeric',month:'2-digit',day:'2-digit',hour:'2-digit',minute:'2-digit',hourCycle:'h23'}).formatToParts(date).filter(p=>p.type!=='literal').map(p=>[p.type,p.value]));
 const localDate=(date=new Date())=>{const p=parts(date);return `${p.year}-${p.month}-${p.day}`;};
 const minDate=localDate(),fmtTime=m=>`${String(Math.floor(m/60)).padStart(2,'0')}:${String(m%60).padStart(2,'0')}`;
