@@ -35,10 +35,11 @@ export default function Account(){
  useEffect(()=>{
   if(!isSupabaseConfigured){setBusy(false);return;}
   let alive=true;
-  supabase.auth.getSession().then(({data})=>{if(alive){setUser(data.session?.user||null);setBusy(false);if(data.session?.user)loadAppointments(data.session.user);}});
-  const {data:{subscription}}=supabase.auth.onAuthStateChange((_event,session)=>{if(alive){const next=session?.user||null;setUser(next);if(next)loadAppointments(next);else setAppointments([]);}});
+  supabase.auth.getSession().then(({data})=>{if(alive){setUser(data.session?.user||null);setBusy(false);}});
+  const {data:{subscription}}=supabase.auth.onAuthStateChange((_event,session)=>{if(alive){setUser(session?.user||null);if(!session?.user)setAppointments([]);}});
   return()=>{alive=false;subscription.unsubscribe();};
- },[loadAppointments]);
+ },[]);
+ useEffect(()=>{if(user)loadAppointments(user);else setAppointments([]);},[user,loadAppointments]);
  async function requestCode(e){e.preventDefault();setError('');try{const normalized=phoneE164(phone);const {error:e2}=await supabase.auth.signInWithOtp({phone:normalized});if(e2)throw e2;setPhone(normalized);setOtpSent(true);setError(t.sent);}catch(e){setError(e.message==='phone'?t.badPhone:e.message||t.badPhone);}}
  async function verifyCode(e){e.preventDefault();setError('');try{const normalized=phoneE164(phone);const {data,error:e2}=await supabase.auth.verifyOtp({phone:normalized,token:code,type:'sms'});if(e2)throw e2;setUser(data.user);setOtpSent(false);setCode('');await loadAppointments(data.user);}catch(e){setError(t.badCode);}}
  async function signOut(){await supabase.auth.signOut();setUser(null);setAppointments([]);}
