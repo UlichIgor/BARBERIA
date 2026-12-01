@@ -31,9 +31,13 @@ create table if not exists public.barber_appointments (
   created_at timestamptz not null default now(),
   check (ends_at > starts_at),
   check (
-    extract(isodow from starts_at at time zone 'Europe/Kyiv') between 1 and 5
-    and (starts_at at time zone 'Europe/Kyiv')::time >= time '09:00'
-    and (ends_at at time zone 'Europe/Kyiv')::time <= time '19:00'
+    extract(isodow from starts_at at time zone 'Europe/Kyiv') between 1 and 6
+    and (starts_at at time zone 'Europe/Kyiv')::time >= time '10:00'
+    and (ends_at at time zone 'Europe/Kyiv')::date = (starts_at at time zone 'Europe/Kyiv')::date
+    and (ends_at at time zone 'Europe/Kyiv')::time <= case
+      when extract(isodow from starts_at at time zone 'Europe/Kyiv') = 6 then time '15:00'
+      else time '19:00'
+    end
     and extract(minute from starts_at at time zone 'Europe/Kyiv') in (0,30)
     and extract(second from starts_at at time zone 'Europe/Kyiv') = 0
   ),
