@@ -17,4 +17,4 @@ alter table public.barber_appointments
     end
     and extract(minute from starts_at at time zone 'Europe/Kyiv') in (0,30)
     and extract(second from starts_at at time zone 'Europe/Kyiv') = 0
-  );
+  ) not valid;
