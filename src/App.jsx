@@ -11,7 +11,12 @@ import Account from './pages/Account';
 
 function Top() {
   const { pathname } = useLocation();
-  useEffect(() => window.scrollTo(0, 0), [pathname]);
+  useEffect(() => {
+    // Do not return the browser API result from an effect callback.
+    // React expects either undefined or a cleanup function.
+    try { window.scrollTo({ top: 0, left: 0, behavior: 'instant' }); }
+    catch { window.scrollTo(0, 0); }
+  }, [pathname]);
   return null;
 }
 
