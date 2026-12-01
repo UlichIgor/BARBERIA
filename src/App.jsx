@@ -26,6 +26,7 @@ function PublicLayout({ children }) {
 
 export default function App() {
   if (new URLSearchParams(window.location.search).get('recovery') === '1') return <Admin />;
+  if (new URLSearchParams(window.location.search).get('password-recovery') === '1') return <PublicLayout><Account /></PublicLayout>;
   return <><Top/><Routes>
     <Route path="/admin" element={<Admin/>}/>
     <Route path="/" element={<PublicLayout><Home/></PublicLayout>}/>
