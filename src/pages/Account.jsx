@@ -54,7 +54,7 @@ export default function Account(){
   e.preventDefault();setError('');setLoginBusy(true);
   try{
    const identifier=loginPhone.trim();
-   const isEmail=/^[^\\s@]+@[^\\s@]+\\.[^\\s@]+$/.test(identifier);
+   const isEmail=/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(identifier);
    let credentials;
    if(isEmail){credentials={email:identifier.toLowerCase(),password:loginCode};}
    else {const phone=normalizePhone(identifier),code=loginCode.trim().toUpperCase();if(!/^[A-HJ-NP-Z2-9]{20}$/.test(code))throw new Error(t.loginError);credentials={phone,password:code};}
