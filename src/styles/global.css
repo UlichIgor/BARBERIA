@@ -214,3 +214,37 @@ button,a,input,select,textarea{min-width:0}
 @media(max-width:640px){.adminLangSwitch{gap:2px;padding:3px;border-radius:10px}.adminLangSwitch button{padding:6px 5px;font-size:10px}}
 
 .timeSlots button.slotPast{background:#171715;border-color:#37342e;color:#777;opacity:.45;cursor:not-allowed}.timeSlots button.slotBooked{background:#351b1b;border-color:#9d4b4b;color:#e7aaaa;opacity:1;cursor:not-allowed;text-decoration:line-through}
+
+
+/* Customer account and SMS verification */
+.otpField{display:flex;flex-direction:column;gap:8px;margin:18px 0;color:var(--gold);font-size:10px;letter-spacing:1.2px;font-weight:800}
+.otpField input{letter-spacing:8px;font-size:20px;max-width:260px}
+.accountSection{max-width:1000px;margin:0 auto}
+.accountPanel{max-width:760px;margin:0 auto;padding:clamp(22px,5vw,44px);border:1px solid rgba(200,163,106,.22);background:linear-gradient(145deg,rgba(255,255,255,.035),rgba(255,255,255,.012));border-radius:4px}
+.accountLogin{max-width:420px;margin:0 auto;display:flex;flex-direction:column;align-items:stretch;gap:18px}
+.accountLogin>svg{color:var(--gold);margin:0 auto}
+.accountLogin>p{text-align:center;color:var(--muted);line-height:1.7}
+.accountLogin form{display:flex;flex-direction:column;gap:16px}
+.accountLogin label{display:flex;flex-direction:column;gap:8px;color:var(--gold);font-size:10px;letter-spacing:1px}
+.accountLogin .btn{width:100%;margin-top:6px}
+.accountWelcome{display:flex;justify-content:space-between;align-items:center;gap:18px;padding-bottom:24px;border-bottom:1px solid rgba(200,163,106,.2)}
+.accountWelcome small{color:var(--muted);font-size:12px}
+.accountWelcome h2{font-size:22px;letter-spacing:2px;margin:8px 0 0}
+.accountLogout,.accountRefresh{display:inline-flex;align-items:center;justify-content:center;gap:8px;border:1px solid rgba(200,163,106,.4);background:transparent;color:var(--gold);padding:11px 14px;font-size:10px;letter-spacing:1px;font-weight:800;cursor:pointer}
+.accountGroup{margin-top:30px}
+.accountGroup>h3{display:flex;align-items:center;gap:10px;margin:0 0 16px;color:var(--gold);font-size:12px;letter-spacing:1.5px}
+.accountAppointment{padding:18px;margin:10px 0;border:1px solid;border-left:3px solid;border-radius:3px}
+.accountFuture{background:rgba(48,115,67,.12);border-color:rgba(81,170,104,.45);border-left-color:#55ad6b}
+.accountPast{background:rgba(133,49,49,.12);border-color:rgba(183,79,79,.4);border-left-color:#b95353}
+.accountAppointmentTop{display:flex;justify-content:space-between;gap:12px;align-items:center;flex-wrap:wrap}
+.accountState{font-size:9px;letter-spacing:1.4px;font-weight:900;color:#8dd69e}
+.accountPast .accountState{color:#e38a8a}
+.accountAppointmentTop strong{font-size:13px;color:#f3eee6}
+.accountAppointment h3{display:flex;align-items:center;gap:8px;margin:14px 0 8px;font-size:16px}
+.accountAppointment h3 svg{color:var(--gold)}
+.accountAppointment p{display:flex;align-items:center;gap:7px;margin:0;color:var(--muted);font-size:12px}
+.accountAppointment small{display:block;margin-top:9px;color:var(--gold)}
+.accountEmpty,.accountNote{font-size:12px;color:var(--muted);line-height:1.7}
+.accountNote{margin-top:12px}
+.accountRefresh{margin-top:22px}
+@media(max-width:620px){.accountPanel{padding:20px 14px}.accountWelcome{align-items:flex-start;flex-direction:column}.accountAppointmentTop{align-items:flex-start;flex-direction:column}.accountAppointmentTop strong{font-size:12px}.accountLogout{width:100%}.accountAppointment{padding:14px}}
