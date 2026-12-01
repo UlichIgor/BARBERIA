@@ -41,7 +41,7 @@ export default function Account(){
     const {data,error:e}=await supabase.auth.getSession();if(e)throw e;
     let current=data.session?.user||null;
     if(current?.is_anonymous){await supabase.auth.signOut();current=null;}
-    if(alive){setUser(current);if(current?.phone)setLoginPhone(current.phone);setAccessCode(current?.phone?localStorage.getItem('barberia-access-code:'+current.phone)||'':'');}
+    if(alive){setUser(current);if(current?.phone)setLoginPhone(current.phone);setAccessCode(current?.phone?sessionStorage.getItem('barberia-access-code:'+current.phone)||'':'');}
    }catch(e){console.error('BARBERIA account session error:',e);if(alive)setError(e.message||t.error);}
    finally{if(alive)setBusy(false);}
   }
@@ -55,13 +55,13 @@ export default function Account(){
   try{const phone=normalizePhone(loginPhone),code=loginCode.trim().toUpperCase();if(!/^[A-HJ-NP-Z2-9]{20}$/.test(code))throw new Error(t.loginError);
    const {data,error:e}=await supabase.auth.signInWithPassword({phone,password:code});if(e)throw e;
    if(!data.user||data.user.is_anonymous)throw new Error(t.loginError);
-   setUser(data.user);setLoginPhone(phone);setLoginCode('');setAccessCode(localStorage.getItem('barberia-access-code:'+phone)||'');
+   setUser(data.user);setLoginPhone(phone);setLoginCode('');setAccessCode(sessionStorage.getItem('barberia-access-code:'+phone)||'');
   }catch(e){console.error('BARBERIA account login error:',e);setError(t.loginError);}
   finally{setLoginBusy(false);}
  }
  async function regenerateCode(){
   setError('');setCodeBusy(true);
-  try{if(!user?.phone)throw new Error(t.noPhone);const next=createAccessCode();const {error:e}=await supabase.auth.updateUser({password:next});if(e)throw e;localStorage.setItem('barberia-access-code:'+user.phone,next);setAccessCode(next);}
+  try{if(!user?.phone)throw new Error(t.noPhone);const next=createAccessCode();const {error:e}=await supabase.auth.updateUser({password:next});if(e)throw e;sessionStorage.setItem('barberia-access-code:'+user.phone,next);setAccessCode(next);}
   catch(e){console.error('BARBERIA access code update error:',e);setError(t.codeError);}
   finally{setCodeBusy(false);}
  }
