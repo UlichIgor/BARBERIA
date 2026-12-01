@@ -7,6 +7,7 @@ import Services from './pages/Services';
 import About from './pages/About';
 import Booking from './pages/Booking';
 import Admin from './pages/Admin';
+import Account from './pages/Account';
 
 function Top() {
   const { pathname } = useLocation();
@@ -26,6 +27,7 @@ export default function App() {
     <Route path="/services" element={<PublicLayout><Services/></PublicLayout>}/>
     <Route path="/about" element={<PublicLayout><About/></PublicLayout>}/>
     <Route path="/booking" element={<PublicLayout><Booking/></PublicLayout>}/>
+    <Route path="/account" element={<PublicLayout><Account/></PublicLayout>}/>
     <Route path="*" element={<PublicLayout><Home/></PublicLayout>}/>
   </Routes></>;
 }
