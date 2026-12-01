@@ -27,6 +27,7 @@ class AppErrorBoundary extends React.Component {
   constructor(props) { super(props); this.state = { error: null }; }
   static getDerivedStateFromError(error) { return { error }; }
   componentDidCatch(error, info) {
+    this.setState({ errorInfo: info });
     console.error('BARBERIA rendering error:', error, info?.componentStack);
   }
   render() {
@@ -34,7 +35,13 @@ class AppErrorBoundary extends React.Component {
       <h1 style={{color:'#c8a36a'}}>BARBERIA — помилка запуску</h1>
       <p>React не зміг відобразити сторінку. Повідомлення помилки:</p>
       <pre style={{whiteSpace:'pre-wrap',overflowWrap:'anywhere',background:'#222',padding:16,borderRadius:8}}>{String(this.state.error?.message || this.state.error)}</pre>
-      <p>Перезавантажте сторінку. Якщо помилка повториться, скопіюйте це повідомлення для діагностики.</p>
+      <details style={{margin:'16px 0',background:'#171717',padding:12,borderRadius:8}}>
+        <summary style={{cursor:'pointer',color:'#c8a36a'}}>Технічні подробиці для діагностики</summary>
+        <p>Сторінка: {window.location.href}</p>
+        <pre style={{whiteSpace:'pre-wrap',overflowWrap:'anywhere'}}>{this.state.error?.stack || 'Stack trace недоступний'}</pre>
+        <pre style={{whiteSpace:'pre-wrap',overflowWrap:'anywhere'}}>{this.state.errorInfo?.componentStack || ''}</pre>
+      </details>
+      <p>Перезавантажте сторінку. Якщо помилка повториться, відкрийте технічні подробиці та надішліть їх для діагностики.</p>
       <button onClick={()=>location.reload()} style={{padding:12}}>Перезавантажити</button>
     </main>;
     return this.props.children;
