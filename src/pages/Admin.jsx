@@ -241,22 +241,28 @@ export default function Admin() {
   }), [appointments, today]);
 
   async function confirmAdminIdentity() {
-    const password = window.prompt('Підтвердіть пароль адміністратора для цієї важливої дії:');
-    if (!password) return false;
-    const { error: signInError } = await supabase.auth.signInWithPassword({ email: user?.email, password });
-    if (signInError) { setNotice('Неправильний пароль. Дію скасовано.'); return false; }
-    const { data: factorData, error: factorError } = await supabase.auth.mfa.listFactors();
-    if (factorError) { setNotice(factorError.message); await supabase.auth.signOut(); setUser(null); return false; }
-    const factor = (factorData?.totp || []).find(item => item.status === 'verified');
-    if (!factor) { setNotice('Для адміністратора необхідно налаштувати двофакторну авторизацію.'); await supabase.auth.signOut(); setUser(null); return false; }
-    const { data: challenge, error: challengeError } = await supabase.auth.mfa.challenge({ factorId: factor.id });
-    if (challengeError) { setNotice(challengeError.message); await supabase.auth.signOut(); setUser(null); return false; }
-    const code = window.prompt('Введіть поточний 6-значний код із застосунку-автентифікатора:');
-    if (!code) { await supabase.auth.signOut(); setUser(null); return false; }
-    const { error: verifyError } = await supabase.auth.mfa.verify({ factorId: factor.id, challengeId: challenge.id, code: code.replace(/\s/g, '') });
-    if (verifyError) { setNotice('Невірний код двофакторної авторизації. Дію скасовано.'); await supabase.auth.signOut(); setUser(null); return false; }
-    const { data: assurance } = await supabase.auth.mfa.getAuthenticatorAssuranceLevel();
-    return assurance?.currentLevel === 'aal2';
+    // Admin login already requires TOTP. Reuse the verified AAL2 session
+    // instead of asking for the password again for every admin action.
+    const { data: userData, error: userError } = await supabase.auth.getUser();
+    if (userError || !userData?.user) {
+      setNotice('Сесія адміністратора завершилася. Увійдіть повторно.');
+      setUser(null);
+      return false;
+    }
+    if (userData.user.app_metadata?.role !== 'admin') {
+      setNotice('Цей обліковий запис не має прав адміністратора.');
+      await supabase.auth.signOut();
+      setUser(null);
+      return false;
+    }
+    const { data: assurance, error: assuranceError } = await supabase.auth.mfa.getAuthenticatorAssuranceLevel();
+    if (assuranceError || assurance?.currentLevel !== 'aal2') {
+      setNotice('Потрібно повторно увійти до панелі та підтвердити двофакторну авторизацію.');
+      await supabase.auth.signOut();
+      setUser(null);
+      return false;
+    }
+    return true;
   }
 
   async function updateAppointment(id, status) {
