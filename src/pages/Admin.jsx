@@ -182,21 +182,37 @@ export default function Admin() {
 
   useEffect(() => {
     if (!isSupabaseConfigured) { setAuthReady(true); return; }
-    supabase.auth.getSession().then(({ data }) => {
-      const current = data.session?.user;
-      if (current?.app_metadata?.role === 'admin') setUser(current);
-      else if (current) supabase.auth.signOut();
-      setAuthReady(true);
-    });
-    const { data: listener } = supabase.auth.onAuthStateChange((event, session) => {
-      const current = session?.user;
+    let alive = true;
+    (async () => {
+      try {
+        const { data: sessionData } = await supabase.auth.getSession();
+        const current = sessionData.session?.user;
+        if (current?.app_metadata?.role === 'admin') {
+          const { data: assurance } = await supabase.auth.mfa.getAuthenticatorAssuranceLevel();
+          if (assurance?.currentLevel === 'aal2') { if (alive) setUser(current); }
+          else { await supabase.auth.signOut(); }
+        } else if (current) await supabase.auth.signOut();
+      } catch (e) { console.error('YARO admin session check:', e); }
+      finally { if (alive) setAuthReady(true); }
+    })();
+    const { data: listener } = supabase.auth.onAuthStateChange((event) => {
       if (event === 'PASSWORD_RECOVERY') setRecoveryMode(true);
       if (event === 'USER_UPDATED') setRecoveryMode(false);
-      setUser(current?.app_metadata?.role === 'admin' ? current : null);
-      setAuthReady(true);
+      if (event === 'SIGNED_OUT') setUser(null);
     });
-    return () => listener.subscription.unsubscribe();
+    return () => { alive = false; listener.subscription.unsubscribe(); };
   }, []);
+
+  useEffect(() => {
+    if (!user) return;
+    let timer;
+    const expire = async () => { await supabase.auth.signOut(); setUser(null); setNotice('Сесію завершено через 20 хвилин бездіяльності.'); };
+    const reset = () => { window.clearTimeout(timer); timer = window.setTimeout(expire, 20 * 60 * 1000); };
+    const events = ['pointerdown','keydown','mousemove','touchstart','scroll'];
+    events.forEach(name => window.addEventListener(name, reset, { passive: true }));
+    reset();
+    return () => { window.clearTimeout(timer); events.forEach(name => window.removeEventListener(name, reset)); };
+  }, [user]);
 
   const loadData = useCallback(async () => {
     if (!user) return;
@@ -222,12 +238,33 @@ export default function Admin() {
     revenue: appointments.filter(a => a.status === 'completed').reduce((sum, a) => sum + Number(a.barber_services?.price || 0), 0),
   }), [appointments, today]);
 
+  async function confirmAdminIdentity() {
+    const password = window.prompt('Підтвердіть пароль адміністратора для цієї важливої дії:');
+    if (!password) return false;
+    const { error: signInError } = await supabase.auth.signInWithPassword({ email: user?.email, password });
+    if (signInError) { setNotice('Неправильний пароль. Дію скасовано.'); return false; }
+    const { data: factorData, error: factorError } = await supabase.auth.mfa.listFactors();
+    if (factorError) { setNotice(factorError.message); return false; }
+    const factor = (factorData?.totp || []).find(item => item.status === 'verified');
+    if (!factor) { setNotice('Для адміністратора необхідно налаштувати двофакторну авторизацію.'); await supabase.auth.signOut(); setUser(null); return false; }
+    const { data: challenge, error: challengeError } = await supabase.auth.mfa.challenge({ factorId: factor.id });
+    if (challengeError) { setNotice(challengeError.message); return false; }
+    const code = window.prompt('Введіть поточний 6-значний код із застосунку-автентифікатора:');
+    if (!code) return false;
+    const { error: verifyError } = await supabase.auth.mfa.verify({ factorId: factor.id, challengeId: challenge.id, code: code.replace(/\s/g, '') });
+    if (verifyError) { setNotice('Невірний код двофакторної авторизації. Дію скасовано.'); return false; }
+    const { data: assurance } = await supabase.auth.mfa.getAuthenticatorAssuranceLevel();
+    return assurance?.currentLevel === 'aal2';
+  }
+
   async function updateAppointment(id, status) {
+    if (!await confirmAdminIdentity()) return;
     const { error } = await supabase.from('barber_appointments').update({ status }).eq('id', id);
     if (error) setNotice(error.message); else { setNotice('Статус запису оновлено.'); loadData(); }
   }
   async function saveService(event) {
     event.preventDefault();
+    if (!await confirmAdminIdentity()) return;
     const row = { id: serviceForm.id.trim(), name: serviceForm.name.trim(), description: serviceForm.description.trim(), duration_minutes: Number(serviceForm.duration_minutes), price: Number(serviceForm.price), active: serviceForm.active };
     const { error } = await supabase.from('barber_services').upsert(row);
     if (error) setNotice(error.message); else { setServiceForm(null); setNotice('Послугу збережено.'); loadData(); }
@@ -268,6 +305,7 @@ export default function Admin() {
   }
   async function deleteWork(row) {
     if (!window.confirm('Видалити цю роботу з галереї?')) return;
+    if (!await confirmAdminIdentity()) return;
     const { error } = await supabase.from('barber_portfolio').delete().eq('id', row.id);
     if (error) { setNotice(error.message); return; }
     if (row.storage_path) await supabase.storage.from('barber-portfolio').remove([row.storage_path]);
@@ -279,6 +317,7 @@ export default function Admin() {
   }
   async function deleteReview(id) {
     if (!window.confirm('Видалити цей відгук без можливості відновлення?')) return;
+    if (!await confirmAdminIdentity()) return;
     const { error } = await supabase.from('barber_reviews').delete().eq('id', id);
     if (error) setNotice(error.message); else loadData();
   }
