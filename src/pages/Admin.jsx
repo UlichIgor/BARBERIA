@@ -244,15 +244,15 @@ export default function Admin() {
     const { error: signInError } = await supabase.auth.signInWithPassword({ email: user?.email, password });
     if (signInError) { setNotice('Неправильний пароль. Дію скасовано.'); return false; }
     const { data: factorData, error: factorError } = await supabase.auth.mfa.listFactors();
-    if (factorError) { setNotice(factorError.message); return false; }
+    if (factorError) { setNotice(factorError.message); await supabase.auth.signOut(); setUser(null); return false; }
     const factor = (factorData?.totp || []).find(item => item.status === 'verified');
     if (!factor) { setNotice('Для адміністратора необхідно налаштувати двофакторну авторизацію.'); await supabase.auth.signOut(); setUser(null); return false; }
     const { data: challenge, error: challengeError } = await supabase.auth.mfa.challenge({ factorId: factor.id });
-    if (challengeError) { setNotice(challengeError.message); return false; }
+    if (challengeError) { setNotice(challengeError.message); await supabase.auth.signOut(); setUser(null); return false; }
     const code = window.prompt('Введіть поточний 6-значний код із застосунку-автентифікатора:');
-    if (!code) return false;
+    if (!code) { await supabase.auth.signOut(); setUser(null); return false; }
     const { error: verifyError } = await supabase.auth.mfa.verify({ factorId: factor.id, challengeId: challenge.id, code: code.replace(/\s/g, '') });
-    if (verifyError) { setNotice('Невірний код двофакторної авторизації. Дію скасовано.'); return false; }
+    if (verifyError) { setNotice('Невірний код двофакторної авторизації. Дію скасовано.'); await supabase.auth.signOut(); setUser(null); return false; }
     const { data: assurance } = await supabase.auth.mfa.getAuthenticatorAssuranceLevel();
     return assurance?.currentLevel === 'aal2';
   }
@@ -270,6 +270,7 @@ export default function Admin() {
     if (error) setNotice(error.message); else { setServiceForm(null); setNotice('Послугу збережено.'); loadData(); }
   }
   async function toggleService(row) {
+    if (!await confirmAdminIdentity()) return;
     const { error } = await supabase.from('barber_services').update({ active: !row.active }).eq('id', row.id);
     if (error) setNotice(error.message); else loadData();
   }
@@ -312,6 +313,7 @@ export default function Admin() {
     setNotice('Роботу видалено.'); loadData();
   }
   async function updateReview(id, patch) {
+    if (!await confirmAdminIdentity()) return;
     const { error } = await supabase.from('barber_reviews').update(patch).eq('id', id);
     if (error) setNotice(error.message); else loadData();
   }
