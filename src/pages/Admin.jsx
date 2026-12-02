@@ -53,21 +53,65 @@ function Login({ onLogin, recoveryMode, onRecoveryComplete, lang="uk" }) {
   const [error, setError] = useState('');
   const [message, setMessage] = useState('');
   const [showRecovery, setShowRecovery] = useState(false);
+  const [mfaStage, setMfaStage] = useState('');
+  const [factorId, setFactorId] = useState('');
+  const [challengeId, setChallengeId] = useState('');
+  const [otpCode, setOtpCode] = useState('');
+  const [qrCode, setQrCode] = useState('');
+  const [secret, setSecret] = useState('');
+
+  async function startMfa() {
+    const { data: factorsData, error: factorsError } = await supabase.auth.mfa.listFactors();
+    if (factorsError) throw factorsError;
+    const verified = (factorsData?.totp || []).find(f => f.status === 'verified');
+    if (verified) {
+      const { data: challenge, error: challengeError } = await supabase.auth.mfa.challenge({ factorId: verified.id });
+      if (challengeError) throw challengeError;
+      setFactorId(verified.id); setChallengeId(challenge.id); setMfaStage('verify');
+      return;
+    }
+    const { data: enrolled, error: enrollError } = await supabase.auth.mfa.enroll({ factorType: 'totp', friendlyName: 'YARO Admin Authenticator' });
+    if (enrollError) throw enrollError;
+    const { data: challenge, error: challengeError } = await supabase.auth.mfa.challenge({ factorId: enrolled.id });
+    if (challengeError) throw challengeError;
+    setFactorId(enrolled.id); setChallengeId(challenge.id);
+    setQrCode(enrolled.totp?.qr_code || ''); setSecret(enrolled.totp?.secret || '');
+    setMfaStage('enroll');
+  }
+
+  async function verifyMfa(event) {
+    event.preventDefault(); setBusy(true); setError('');
+    try {
+      const { error: verifyError } = await supabase.auth.mfa.verify({ factorId, challengeId, code: otpCode.replace(/\s/g, '') });
+      if (verifyError) throw verifyError;
+      const { data: current, error: currentError } = await supabase.auth.getUser();
+      if (currentError) throw currentError;
+      if (current.user?.app_metadata?.role !== 'admin') throw new Error(t('authNoAdmin',lang));
+      const { data: assurance } = await supabase.auth.mfa.getAuthenticatorAssuranceLevel();
+      if (assurance?.currentLevel !== 'aal2') throw new Error('Не вдалося підтвердити другий фактор. Спробуйте ще раз.');
+      onLogin(current.user);
+    } catch (e) { setError(e.message || 'Невірний код автентифікатора.'); }
+    finally { setBusy(false); }
+  }
 
   async function submit(event) {
     event.preventDefault(); setBusy(true); setError(''); setMessage('');
-    const { data, error: authError } = await supabase.auth.signInWithPassword({ email: email.trim(), password });
-    if (authError) { setError(t('authInvalid',lang)); setBusy(false); return; }
-    if (data.user?.app_metadata?.role !== 'admin') {
-      await supabase.auth.signOut(); setError(t('authNoAdmin',lang)); setBusy(false); return;
-    }
-    onLogin(data.user); setBusy(false);
+    try {
+      const { data, error: authError } = await supabase.auth.signInWithPassword({ email: email.trim().toLowerCase(), password });
+      if (authError) throw authError;
+      if (data.user?.app_metadata?.role !== 'admin') {
+        await supabase.auth.signOut(); throw new Error('NO_ADMIN_ROLE');
+      }
+      setPassword('');
+      await startMfa();
+    } catch (e) { setError(e.message === 'NO_ADMIN_ROLE' ? t('authNoAdmin',lang) : t('authInvalid',lang)); }
+    finally { setBusy(false); }
   }
 
   async function sendRecovery(event) {
     event.preventDefault(); setBusy(true); setError(''); setMessage('');
-    const redirectTo = `${window.location.origin}${import.meta.env.BASE_URL}?recovery=1`;
-    const { error: recoveryError } = await supabase.auth.resetPasswordForEmail(email.trim(), { redirectTo });
+    const redirectTo = window.location.origin + import.meta.env.BASE_URL + '?recovery=1';
+    const { error: recoveryError } = await supabase.auth.resetPasswordForEmail(email.trim().toLowerCase(), { redirectTo });
     if (recoveryError) setError(recoveryError.message);
     else setMessage(t('recoverySent',lang));
     setBusy(false);
@@ -75,7 +119,8 @@ function Login({ onLogin, recoveryMode, onRecoveryComplete, lang="uk" }) {
 
   async function updatePassword(event) {
     event.preventDefault(); setBusy(true); setError(''); setMessage('');
-    if (password.length < 8) { setError(t('passwordShort',lang)); setBusy(false); return; }
+    const strong = password.length >= 12 && /[a-z]/.test(password) && /[A-Z]/.test(password) && /\d/.test(password) && /[^A-Za-z0-9]/.test(password);
+    if (!strong) { setError('Пароль має містити щонайменше 12 символів, великі й малі літери, цифру та спеціальний символ.'); setBusy(false); return; }
     if (password !== confirmPassword) { setError(t('passwordMismatch',lang)); setBusy(false); return; }
     const { data, error: updateError } = await supabase.auth.updateUser({ password });
     if (updateError) setError(updateError.message);
@@ -84,12 +129,17 @@ function Login({ onLogin, recoveryMode, onRecoveryComplete, lang="uk" }) {
   }
 
   return <div className="adminLogin"><div className="adminLoginCard">
-    <img src={`${import.meta.env.BASE_URL}images/yaro-logo.webp`} alt="YARO Barberia"/>
-    <p className="adminEyebrow">YARO BARBERIA · CONTROL PANEL</p><h1>{recoveryMode ? <>НОВИЙ <em>ПАРОЛЬ.</em></> : showRecovery ? <>ВІДНОВЛЕННЯ <em>ДОСТУПУ.</em></> : <>ВХІД ДО <em>ПАНЕЛІ.</em></>}</h1>
-    <p className="adminMuted">{recoveryMode ? t('Створіть новий пароль для облікового запису майстра.',lang) : t('Доступ лише для авторизованих адміністраторів.',lang)}</p>
-    {recoveryMode ? <form onSubmit={updatePassword}>
-      <label>НОВИЙ ПАРОЛЬ<input type="password" value={password} onChange={e => setPassword(e.target.value)} minLength={8} required autoComplete="new-password"/></label>
-      <label>ПОВТОРІТЬ НОВИЙ ПАРОЛЬ<input type="password" value={confirmPassword} onChange={e => setConfirmPassword(e.target.value)} minLength={8} required autoComplete="new-password"/></label>
+    <img src={import.meta.env.BASE_URL + 'images/yaro-logo.webp'} alt="YARO Barberia"/>
+    <p className="adminEyebrow">YARO BARBERIA · CONTROL PANEL</p><h1>{recoveryMode ? <>НОВИЙ <em>ПАРОЛЬ.</em></> : mfaStage ? <>ДРУГИЙ <em>ФАКТОР.</em></> : showRecovery ? <>ВІДНОВЛЕННЯ <em>ДОСТУПУ.</em></> : <>ВХІД ДО <em>ПАНЕЛІ.</em></>}</h1>
+    <p className="adminMuted">{recoveryMode ? 'Створіть надійний пароль для облікового запису адміністратора.' : mfaStage === 'enroll' ? 'Відскануйте QR-код у Google Authenticator, Microsoft Authenticator або 1Password. Потім введіть 6-значний код.' : mfaStage === 'verify' ? 'Введіть поточний 6-значний код із вашого застосунку-автентифікатора.' : t('Доступ лише для авторизованих адміністраторів.',lang)}</p>
+    {mfaStage ? <form onSubmit={verifyMfa}>
+      {mfaStage === 'enroll' && <>{qrCode && <img src={qrCode} alt="TOTP QR code" style={{width:220,maxWidth:'100%',margin:'12px auto',display:'block',background:'#fff',padding:12,borderRadius:8}}/>}<label>СЕКРЕТНИЙ КЛЮЧ (ЗБЕРЕЖІТЬ У БЕЗПЕЧНОМУ МІСЦІ)<input readOnly value={secret}/></label></>}
+      <label>КОД АВТЕНТИФІКАТОРА<input inputMode="numeric" autoComplete="one-time-code" pattern="[0-9 ]{6,8}" maxLength={8} value={otpCode} onChange={e=>setOtpCode(e.target.value.replace(/[^0-9 ]/g,''))} required/></label>
+      {error && <p className="adminError">{error}</p>}
+      <button className="adminPrimary" disabled={busy || otpCode.replace(/\s/g,'').length!==6}>{busy?'ПЕРЕВІРКА…':'ПІДТВЕРДИТИ КОД'}</button>
+    </form> : recoveryMode ? <form onSubmit={updatePassword}>
+      <label>НОВИЙ ПАРОЛЬ<input type="password" value={password} onChange={e => setPassword(e.target.value)} minLength={12} required autoComplete="new-password"/></label>
+      <label>ПОВТОРІТЬ НОВИЙ ПАРОЛЬ<input type="password" value={confirmPassword} onChange={e => setConfirmPassword(e.target.value)} minLength={12} required autoComplete="new-password"/></label>
       {error && <p className="adminError">{error}</p>}{message && <p className="adminMuted">{message}</p>}
       <button className="adminPrimary" disabled={busy}>{busy ? 'ЗБЕРЕЖЕННЯ…' : t('changePassword',lang)}</button>
     </form> : showRecovery ? <form onSubmit={sendRecovery}>
@@ -107,7 +157,6 @@ function Login({ onLogin, recoveryMode, onRecoveryComplete, lang="uk" }) {
     <span className="adminLoginFoot">ЗАХИЩЕНИЙ ДОСТУП · YARO</span>
   </div></div>;
 }
-
 export default function Admin() {
   const {lang,setLang}=useLanguage();
   const nav=navFor(lang);
