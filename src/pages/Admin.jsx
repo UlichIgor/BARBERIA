@@ -267,7 +267,8 @@ export default function Admin() {
 
   async function updateAppointment(id, status) {
     if (!await confirmAdminIdentity()) return;
-    const { error } = await supabase.from('barber_appointments').update({ status }).eq('id', id);
+    const patch = status === 'cancelled' ? { status, cancelled_at: new Date().toISOString() } : { status, cancelled_at: null };
+    const { error } = await supabase.from('barber_appointments').update(patch).eq('id', id);
     if (error) setNotice(error.message); else { setNotice('Статус запису оновлено.'); loadData(); }
   }
   async function saveService(event) {
@@ -341,7 +342,7 @@ export default function Admin() {
   if (!user || recoveryMode) return <Login onLogin={setUser} recoveryMode={recoveryMode} onRecoveryComplete={() => setRecoveryMode(false)} lang={lang}/>;
 
   const filteredAppointments = appointments.filter(a => a.status !== 'cancelled' && (statusFilter === 'all' || a.status === statusFilter) && `${a.client_name} ${a.client_phone} ${a.barber_services?.name || ''}`.toLowerCase().includes(search.toLowerCase()));
-  const cancelledAppointments = appointments.filter(a => a.status === 'cancelled' && `${a.client_name} ${a.client_phone} ${a.barber_services?.name || ''}`.toLowerCase().includes(search.toLowerCase()));
+  const cancelledAppointments = appointments.filter(a => a.status === 'cancelled' && Date.now() - new Date(a.cancelled_at || a.created_at).getTime() < 3 * 24 * 60 * 60 * 1000 && `${a.client_name} ${a.client_phone} ${a.barber_services?.name || ''}`.toLowerCase().includes(search.toLowerCase()));
   const visibleReviews = reviews.filter(r => reviewFilter === 'all' || r.status === reviewFilter);
   const currentTitle = nav.find(n => n.id === section)?.label || adminLabels[lang]?.[0] || adminLabels.uk[0];
 
