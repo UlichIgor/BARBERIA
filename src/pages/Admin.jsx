@@ -276,6 +276,7 @@ export default function Admin() {
   }
   async function uploadMasterPhoto(event) {
     event.preventDefault();
+    if (!await confirmAdminIdentity()) return;
     if (!masterPhotoFile || !masterPhotoFile.type.startsWith('image/') || masterPhotoFile.size > 6 * 1024 * 1024) { setNotice('Оберіть фото до 6 МБ.'); return; }
     const path = `master-profile-${Date.now()}.${(masterPhotoFile.name||'photo.jpg').split('.').pop().toLowerCase().replace(/[^a-z0-9]/g,'') || 'jpg'}`;
     const { error: uploadError } = await supabase.storage.from('barber-portfolio').upload(path, masterPhotoFile, { upsert: true, contentType: masterPhotoFile.type });
@@ -289,6 +290,7 @@ export default function Admin() {
   }
   async function uploadWork(event) {
     event.preventDefault();
+    if (!await confirmAdminIdentity()) return;
     if (!workFile) { setNotice('Спочатку виберіть фотографію.'); return; }
     if (!workFile.type.startsWith('image/') || workFile.size > 6 * 1024 * 1024) { setNotice('Виберіть зображення розміром до 6 МБ.'); return; }
     const ext = (workFile.name||'photo.jpg').split('.').pop().toLowerCase().replace(/[^a-z0-9]/g, '') || 'jpg';
@@ -301,6 +303,7 @@ export default function Admin() {
     setWorkTitle(''); setWorkFile(null); event.target.reset(); setNotice('Фотографію опубліковано в галереї.'); loadData();
   }
   async function toggleWork(row) {
+    if (!await confirmAdminIdentity()) return;
     const { error } = await supabase.from('barber_portfolio').update({ published: !row.published }).eq('id', row.id);
     if (error) setNotice(error.message); else loadData();
   }
