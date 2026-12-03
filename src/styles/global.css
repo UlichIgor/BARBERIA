@@ -279,3 +279,8 @@ button,a,input,select,textarea{min-width:0}
 .submitRow>div{min-width:0}
 .submitRow>div>span{margin-top:5px}
 @media(max-width:620px){.submitRow{position:relative}.submitRow>div{padding:13px;background:rgba(35,135,71,.08);border:1px solid rgba(61,153,93,.3)}}
+
+
+/* Online booking: service names stay white; selected service name becomes bold. */
+.bookingServices button > span:first-child{color:#fff!important;font-weight:500;transition:font-weight .18s ease,color .18s ease}
+.bookingServices button.chosen > span:first-child{color:#fff!important;font-weight:800}
