@@ -18,5 +18,7 @@
     "lucide-react": "^0.468.0",
     "@supabase/supabase-js": "^2.86.0"
   },
-  "devDependencies": {}
+  "devDependencies": {
+    "vite-plugin-pwa": "^0.21.2"
+  }
 }
