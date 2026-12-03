@@ -1,0 +1,21 @@
+{
+  "id": "/BARBERIA/",
+  "name": "BARBERIA YARO",
+  "short_name": "YARO",
+  "description": "Онлайн-запис до майстра YARO — послуги, вільний час та керування записами.",
+  "lang": "uk",
+  "start_url": "/BARBERIA/",
+  "scope": "/BARBERIA/",
+  "display": "standalone",
+  "orientation": "portrait",
+  "background_color": "#0b0b0a",
+  "theme_color": "#0b0b0a",
+  "icons": [
+    {
+      "src": "/BARBERIA/images/yaro-logo.webp",
+      "sizes": "any",
+      "type": "image/webp",
+      "purpose": "any"
+    }
+  ]
+}
