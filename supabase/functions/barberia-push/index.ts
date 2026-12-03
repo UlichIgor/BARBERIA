@@ -79,6 +79,12 @@ function messageFor(kind: string, language: string, serviceName: string, startsA
       es: { title: "Cita cancelada", body: `Tu cita de «${service}» ha sido cancelada. Contacta con el barbero para elegir otra hora.` },
       en: { title: "Appointment cancelled", body: `Your «${service}» appointment was cancelled. Contact the barber to choose another time.` },
     },
+    test: {
+      uk: { title: "Тест BARBERIA", body: "Тест успішний! Push-сповіщення BARBERIA працюють на цьому пристрої." },
+      ru: { title: "Тест BARBERIA", body: "Тест успешен! Push-уведомления BARBERIA работают на этом устройстве." },
+      es: { title: "Prueba BARBERIA", body: "¡Prueba correcta! Las notificaciones push de BARBERIA funcionan en este dispositivo." },
+      en: { title: "BARBERIA test", body: "Test successful! BARBERIA push notifications are working on this device." },
+    },
     reminder: {
       uk: { title: "Нагадування про стрижку", body: `Нагадуємо: ваш запис на «${service}» завтра о ${when}.` },
       ru: { title: "Напоминание о стрижке", body: `Напоминаем: ваша запись на «${service}» завтра в ${when}.` },
@@ -184,7 +190,7 @@ Deno.serve(async (req: Request) => {
     if (!config.vapid_private_key || !config.vapid_public_key) return json({ error: "VAPID keys are not initialized" }, 503);
     webpush.setVapidDetails("mailto:ulichigor55@gmail.com", config.vapid_public_key, config.vapid_private_key);
     if (body?.kind === "reminders") return json(await handleReminders());
-    const allowedKinds = new Set(["confirmed", "rescheduled", "cancelled"]);
+    const allowedKinds = new Set(["confirmed", "rescheduled", "cancelled", "test"]);
     if (!allowedKinds.has(body?.kind) || !body?.user_id || !body?.starts_at) return json({ error: "Invalid event payload" }, 400);
     const result = await sendToUser(body.user_id, body.kind, body.starts_at, body.service_id || "");
     return json({ ok: true, ...result });
