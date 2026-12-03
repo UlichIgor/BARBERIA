@@ -1,0 +1,14 @@
+.pwaInstallButton{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:38px;padding:0 13px;border:1px solid var(--gold);background:rgba(200,163,106,.1);color:var(--gold);font-size:9px;font-weight:800;letter-spacing:1px;white-space:nowrap;cursor:pointer;transition:background .2s,color .2s}
+.pwaInstallButton:hover{background:var(--gold);color:#17140f}
+.pwaInstallButton:focus-visible,.pwaHelpClose:focus-visible,.pwaHelpOk:focus-visible{outline:2px solid #fff;outline-offset:3px}
+.pwaHelpBackdrop{position:fixed;z-index:10000;inset:0;display:grid;place-items:center;padding:20px;background:rgba(0,0,0,.78);backdrop-filter:blur(6px)}
+.pwaHelpDialog{position:relative;width:min(440px,100%);padding:32px 26px;background:#171715;border:1px solid var(--gold);box-shadow:0 20px 80px #000b;color:#f3f0e8}
+.pwaHelpClose{position:absolute;top:12px;right:12px;display:grid;place-items:center;width:36px;height:36px;border:1px solid var(--line);background:transparent;color:#f3f0e8;cursor:pointer}
+.pwaHelpEyebrow{color:var(--gold);font-size:9px;font-weight:800;letter-spacing:2px}
+.pwaHelpDialog h2{max-width:330px;margin:12px 0 22px;font:500 27px/1.15 var(--head)}
+.pwaHelpDialog ol{display:grid;gap:13px;padding-left:22px;color:#ddd6ca;font-size:12px;line-height:1.7}
+.pwaHelpDialog li svg{display:inline-block;vertical-align:middle;color:var(--gold)}
+.pwaHelpNote{color:var(--muted);font-size:10px;line-height:1.7;margin:20px 0}
+.pwaHelpOk{width:100%;min-height:45px;border:0;background:var(--gold);color:#17140f;font-size:10px;font-weight:900;letter-spacing:1.5px;cursor:pointer}
+@media(max-width:850px){.pwaInstallButton{padding:0 9px;font-size:8px;min-height:34px}}
+@media(max-width:680px){.pwaInstallButton{width:100%;min-height:43px;justify-content:center;margin-top:4px;font-size:9px}.nav .pwaInstallButton{display:flex}}
