@@ -1,8 +1,8 @@
 {
   "id": "/BARBERIA/",
-  "name": "BARBERIA YARO",
+  "name": "YARO.BARBER SHOP",
   "short_name": "YARO",
-  "description": "Онлайн-запис до майстра YARO — послуги, вільний час та керування записами.",
+  "description": "YARO.BARBER SHOP — онлайн-запис, послуги та керування записами.",
   "lang": "uk",
   "start_url": "/BARBERIA/",
   "scope": "/BARBERIA/",
