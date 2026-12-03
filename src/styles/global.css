@@ -284,3 +284,77 @@ button,a,input,select,textarea{min-width:0}
 /* Online booking: service names stay white; selected service name becomes bold. */
 .bookingServices button > span:first-child{color:#fff!important;font-weight:500;transition:font-weight .18s ease,color .18s ease}
 .bookingServices button.chosen > span:first-child{color:#fff!important;font-weight:800}
+
+
+/* Mobile readability: increase typography and touch targets across the public site and admin. */
+@media(max-width:680px){
+ body{font-size:15px}
+ .nav a{font-size:14px;letter-spacing:1px}
+ .eyebrow{font-size:11px;letter-spacing:2px}
+ .lead{font-size:15px;line-height:1.75}
+ .heroFoot{font-size:10px;letter-spacing:1.4px}
+ .btn{font-size:12px;min-height:50px;letter-spacing:1px}
+ .plainLink,.underLink{font-size:12px;letter-spacing:1px}
+ .sectionHead>p,.homeAbout>div:last-child>p:not(.eyebrow),.cta>p:not(.eyebrow),
+ .pageIntro>p:last-child,.aboutPage>div:last-child>p:not(.eyebrow),
+ .portfolioNotice>p:not(.eyebrow),.reviewsHeading>p:last-child{font-size:15px;line-height:1.8}
+ .serviceCard h3{font-size:25px}
+ .serviceCard>p{font-size:14px;line-height:1.75}
+ .serviceMeta span{font-size:12px}
+ .cardLink{font-size:12px}
+ .checks{font-size:12px;line-height:1.7}
+ .aboutValues b{font-size:17px}
+ .aboutValues small{font-size:12px;line-height:1.5}
+ .notice{font-size:13px;line-height:1.7}
+ .bookingForm{font-size:15px}
+ .formStep>b{font-size:22px}
+ .formStep h3{font-size:16px;line-height:1.45;letter-spacing:1px}
+ .bookingServices button{padding:14px;min-height:66px}
+ .bookingServices button>span:first-child{font-size:14px;line-height:1.45}
+ .bookingServices strong{font-size:18px}
+ .bookingServices small{font-size:12px;line-height:1.5}
+ .field{font-size:16px;min-height:48px;padding:14px}
+ .contactGrid label{font-size:13px;letter-spacing:.5px}
+ .hint,.formError{font-size:13px;line-height:1.65}
+ .timeSlots button{font-size:14px;min-height:44px;padding:11px 13px}
+ .slotLegend{font-size:12px;flex-wrap:wrap}
+ .consent{font-size:12px;line-height:1.55;align-items:flex-start}
+ .submitRow small{font-size:11px;letter-spacing:1px}
+ .submitRow strong{font-size:21px}
+ .submitRow span{font-size:13px}
+ .successMsg{font-size:14px}
+ .reviewForm label,.manageWorkForm label{font-size:13px;letter-spacing:.5px}
+ .reviewCard p,.emptyReviews{font-size:14px;line-height:1.75}
+ .reviewTop strong{font-size:14px}
+ .reviewTop time,.reviewStorageNote{font-size:12px;line-height:1.6}
+ .removeWork{font-size:12px}
+ .accountLogin label,.otpField{font-size:13px;letter-spacing:.6px}
+ .accountLogin>p,.accountAccessCode>p,.accountEmpty,.accountNote{font-size:14px;line-height:1.7}
+ .accountWelcome small{font-size:13px}
+ .accountWelcome h2{font-size:24px}
+ .accountGroup>h3{font-size:14px;letter-spacing:1px}
+ .accountState{font-size:11px;letter-spacing:1px}
+ .accountAppointmentTop strong{font-size:14px}
+ .accountAppointment h3{font-size:18px}
+ .accountAppointment p{font-size:14px;line-height:1.5}
+ .accountAppointment small{font-size:12px;line-height:1.5}
+ .accountLogout,.accountRefresh{font-size:12px;min-height:44px}
+ .adminNavLabel,.adminEyebrow{font-size:11px;letter-spacing:1.3px}
+ .adminSidebar nav button,.adminLogout{font-size:14px;min-height:44px}
+ .adminTopbar h1{font-size:22px}
+ .adminPanelHead h3{font-size:20px}
+ .adminStat small{font-size:12px}
+ .adminStat strong{font-size:26px}
+ .adminSearch,.adminToolbar select{font-size:15px;min-height:46px}
+ .adminEmpty,.adminHint{font-size:13px;line-height:1.7}
+ .adminNotice{font-size:13px;line-height:1.6}
+ .adminReviewHead strong,.adminServiceRow,.scheduleLine{font-size:14px}
+ .adminReviewHead small,.adminStars span,.adminReviewCard>p{font-size:13px}
+}
+@media(max-width:420px){
+ .lead{font-size:14px}
+ .bookingServices button>span:first-child{font-size:14px}
+ .bookingServices strong{font-size:17px}
+ .timeSlots button{font-size:13px;padding:10px 11px}
+ .adminStat small{font-size:11px}
+}
