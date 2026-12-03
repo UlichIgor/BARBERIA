@@ -19,11 +19,15 @@ export default function PushNotifications({ userId, lang = 'es' }) {
   const [permission, setPermission] = useState('default');
 
   useEffect(() => {
+    const appleMobile = /iphone|ipad|ipod/i.test(navigator.userAgent)
+      || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
+    const installed = window.matchMedia('(display-mode: standalone)').matches || window.navigator.standalone === true;
     const canPush = typeof window !== 'undefined'
       && window.isSecureContext
       && 'serviceWorker' in navigator
       && 'PushManager' in window
-      && 'Notification' in window;
+      && 'Notification' in window
+      && (!appleMobile || installed);
     setSupported(canPush);
     if (!canPush) return;
     setPermission(Notification.permission);
