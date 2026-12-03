@@ -115,6 +115,33 @@ async function sendToUser(userId: string, kind: string, startsAt: string, servic
   }
   return { sent, expired };
 }
+async function sendTestToUser(userId: string) {
+  const { data: subscriptions, error } = await admin.from("barber_push_subscriptions")
+    .select("id, endpoint, p256dh, auth").eq("user_id", userId);
+  if (error) throw error;
+  if (!subscriptions?.length) return { sent: 0, expired: 0 };
+  let sent = 0, expired = 0;
+  for (const subscription of subscriptions) {
+    try {
+      await webpush.sendNotification(
+        { endpoint: subscription.endpoint, keys: { p256dh: subscription.p256dh, auth: subscription.auth } },
+        JSON.stringify({ title: "BARBERIA YARO", body: "Тест успішний! Push-сповіщення BARBERIA працюють на цьому пристрої.", url: "/BARBERIA/#/account", tag: "barberia-test-" + crypto.randomUUID() }),
+        { TTL: 60 },
+      );
+      sent++;
+    } catch (error) {
+      const statusCode = Number((error as { statusCode?: number })?.statusCode || 0);
+      if (statusCode === 404 || statusCode === 410) {
+        await admin.from("barber_push_subscriptions").delete().eq("id", subscription.id);
+        expired++;
+      } else {
+        console.error("BARBERIA test push delivery failed", { statusCode, message: String(error) });
+        throw error;
+      }
+    }
+  }
+  return { sent, expired };
+}
 async function handleReminders() {
   const { data: reminders, error } = await admin.rpc("claim_barberia_push_reminders");
   if (error) throw error;
@@ -130,6 +157,18 @@ Deno.serve(async (req: Request) => {
   if (req.method !== "POST") return json({ error: "Method not allowed" }, 405);
   try {
     const body = await req.json();
+    if (body?.action === "test") {
+      const authorization = req.headers.get("Authorization") || "";
+      const token = authorization.replace(/^Bearer\s+/i, "");
+      if (!token) return json({ error: "Authentication required" }, 401);
+      const { data: authData, error: authError } = await admin.auth.getUser(token);
+      if (authError || !authData.user || authData.user.is_anonymous) return json({ error: "Authentication required" }, 401);
+      const config = await ensureVapidKeys();
+      webpush.setVapidDetails("mailto:ulichigor55@gmail.com", config.vapid_public_key, config.vapid_private_key);
+      const result = await sendTestToUser(authData.user.id);
+      if (!result.sent) return json({ error: "No active push subscription found for this account" }, 409);
+      return json({ ok: true, ...result });
+    }
     if (body?.action === "public-key") {
       const authorization = req.headers.get("Authorization") || "";
       const token = authorization.replace(/^Bearer\s+/i, "");
