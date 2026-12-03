@@ -35,6 +35,7 @@ export default defineConfig({
       workbox: {
         // Cache only the app shell and compiled assets. Never cache Supabase/API responses.
         globPatterns: ['**/*.{html,js,css,webmanifest}'],
+        importScripts: ['push-handler.js'],
         cleanupOutdatedCaches: true,
         clientsClaim: true,
         skipWaiting: true
