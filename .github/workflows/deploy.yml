@@ -49,6 +49,10 @@ jobs:
           find dist -maxdepth 1 -type f -name 'workbox-*.js' | grep -q .
           test -f dist/images/yaro-logo.webp
           test -f dist/images/yaro-logo-original.png
+          test -f dist/images/portfolio/work-1.jpeg
+          test -f dist/images/portfolio/work-2.jpeg
+          test -f dist/images/portfolio/work-3.jpeg
+          test -f dist/images/portfolio/work-4.jpeg
           node --input-type=module -e "import fs from 'node:fs'; const m=JSON.parse(fs.readFileSync('dist/manifest.webmanifest','utf8')); if(m.start_url!=='/BARBERIA/' || m.scope!=='/BARBERIA/') process.exit(1); for(const icon of (m.icons||[])){if(!fs.existsSync('dist'+icon.src.replace('/BARBERIA',''))) process.exit(1)}"
       - name: Configure Pages
         uses: actions/configure-pages@v5
