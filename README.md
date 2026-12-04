@@ -72,9 +72,4 @@ VITE_SUPABASE_PUBLISHABLE_KEY=sb_publishable_...
 
 Репозиторій публікується з гілки `main) за допомогою GitHub Actions. Для GitHub Pages налаштовано базовий шлях `/BARBERIA/` та hash-маршрутизацію.
 
-У GitHub відкрийте **Settings → Secrets and variables → Actions** та додайте секрети:
-
-- `VITE_SUPABASE_URL`
-- `VITE_SUPABASE_PUBLISHABLE_KEY`
-
-Ніколи не додавайте ключ `service_role` або інші секретні ключі до клієнтського React-коду.
+Збірка GitHub Actions отримує URL проєкту Supabase та публічний publishable key під час production build. Publishable key призначений для використання у браузері; безпека даних забезпечується політиками RLS та перевіркою ролей на сервері. Ніколи не додавайте ключ `service_role` або інші секретні ключі до клієнтського React-коду.
