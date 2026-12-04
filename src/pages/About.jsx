@@ -7,7 +7,7 @@ const assetPath = (file) => new URL(`images/${file}`, new URL(import.meta.env.BA
 const portfolioImageUrl = (value) => {
   if (!value) return '';
   if (/^(https?:|data:|blob:)/i.test(value)) return value;
-  const path = value.replace(/^\\/+/, '');
+  const path = value.replace(/^\/+/, '');
   if (path.startsWith('BARBERIA/')) return `/${path}`;
   if (path.startsWith('images/')) return new URL(path, new URL(import.meta.env.BASE_URL, window.location.origin)).href;
   if (path.startsWith('storage/')) return `https://kpnfskpdjgnahkekkkna.supabase.co/${path}`;
