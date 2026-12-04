@@ -358,3 +358,17 @@ button,a,input,select,textarea{min-width:0}
  .timeSlots button{font-size:13px;padding:10px 11px}
  .adminStat small{font-size:11px}
 }
+
+
+/* Editable featured portfolio images in YARO admin */
+.adminFeaturedPhotos{margin:28px 0;padding:22px;border:1px solid var(--line,#333);border-radius:14px;background:rgba(255,255,255,.02)}
+.adminFeaturedPhotos>h4{margin:0 0 8px;font-size:13px;letter-spacing:.12em}
+.adminFeaturedPhotos>p{margin:0 0 18px;color:var(--muted,#999);font-size:13px;line-height:1.6}
+.adminFeaturedGrid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:14px}
+.adminFeaturedCard{display:flex;flex-direction:column;gap:12px;min-width:0;padding:12px;border:1px solid var(--line,#333);border-radius:12px}
+.adminFeaturedCard>strong{font-size:13px}
+.adminFeaturedCard>img{width:100%;aspect-ratio:4/5;object-fit:cover;border-radius:8px}
+.adminFeaturedCard .adminFilePick{min-height:105px}
+.adminFeaturedCard .adminGoldButton{width:100%;justify-content:center}
+@media(max-width:900px){.adminFeaturedGrid{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:520px){.adminFeaturedGrid{grid-template-columns:1fr}.adminFeaturedCard{display:grid;grid-template-columns:1fr 1fr;align-items:center}.adminFeaturedCard>strong{grid-column:1/-1}.adminFeaturedCard>img{grid-row:2/4;aspect-ratio:1}.adminFeaturedCard .adminFilePick,.adminFeaturedCard .adminGoldButton{grid-column:2}}
